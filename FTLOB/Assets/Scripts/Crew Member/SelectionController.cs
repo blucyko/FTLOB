@@ -9,9 +9,12 @@ public class SelectionController : MonoBehaviour
     [SerializeField] private Tilemap groundTilemap;
     [SerializeField] private Pathfinding pathfinding;
 
-    [Header("Selection")]
-    [SerializeField] private string crewTag = "Crew Member";
-
+    [Header("Selection Tags")]
+    //[SerializeField] private string crewTag = "Crew Member";
+    [SerializeField] private string engineerTag = "Engineer";
+    [SerializeField] private string gunnerTag = "Gunner";
+    [SerializeField] private string scientistTag = "Scientist";
+    [SerializeField] private string shielderTag = "Shielder";
     private Movement selectedCrew;
 
     private void Awake()
@@ -59,23 +62,27 @@ public class SelectionController : MonoBehaviour
 
         foreach (Collider2D hit in hits)
         {
-            if (!hit.CompareTag(crewTag))
+            // Check if mouse click interacts with Engineer, Gunner, Scientist, or Shielder
+            if (!hit.CompareTag(engineerTag) && !hit.CompareTag(gunnerTag) && !hit.CompareTag(scientistTag) && !hit.CompareTag(shielderTag))
             {
                 continue;
             }
 
             Movement crew = hit.GetComponentInParent<Movement>();
-
             if (crew != null)
             {
-                selectedCrew = crew;
-                Debug.Log($"Selected crew member: {crew.gameObject.name}");
+                SetSelectionSprite(crew);
                 return;
             }
         }
 
         // Clicking empty space deselects the current crew member.
-        selectedCrew = null;
+        if (selectedCrew != null)
+        {
+            SetDefaultSprite(selectedCrew);
+            Debug.Log($"Deselected crew member: {selectedCrew.gameObject.name}");
+            selectedCrew = null;
+        }
     }
 
     private void HandleRightClick()
@@ -118,5 +125,37 @@ public class SelectionController : MonoBehaviour
         selectedCrew.SetPath(path);
 
         Debug.Log($"Moving {selectedCrew.gameObject.name} to " + $"cell {destinationCell}. Path contains {path.Count} cells.");
+    }
+
+    private void SetDefaultSprite(Movement crew)
+    {
+        if (crew == null)
+        {
+            return;
+        }
+
+        crew.SetSelected(false);
+
+        Debug.Log($"Deselected crew member: {crew.gameObject.name}");
+    }
+
+    private void SetSelectionSprite(Movement crew)
+    {
+        if (crew == null)
+        {
+            return;
+        }
+
+        // Restore the previous crew member's selection state.
+        if (selectedCrew != null && selectedCrew != crew)
+        {
+            SetDefaultSprite(selectedCrew);
+        }
+
+        selectedCrew = crew;
+
+        crew.SetSelected(true);
+
+        Debug.Log($"Selected crew member: {crew.gameObject.name}");
     }
 }

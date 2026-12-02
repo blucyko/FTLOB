@@ -27,8 +27,22 @@ public class Movement : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        // Automatically find Animator on the crew member
+        if (_animator == null)
+        {
+            _animator = GetComponent<Animator>();
+        }
+
+        if (_animator == null)
+        {
+            Debug.LogError($"No Animator found on {gameObject.name}");
+        }
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
+
+        // Initialize animation parameters
+        UpdateAnimation();
+        ApplyFacingDirection();
     }
 
     public void SetPath(List<Vector3> path)
@@ -52,6 +66,7 @@ public class Movement : MonoBehaviour
             }
         }
         UpdateAnimation();
+        Debug.Log($"Movement Debug | Crew: {gameObject.name} | " + $"Queued Waypoints: {pathQueue.Count} | " + $"IsMoving: {IsMoving}");
     }
 
     private void FixedUpdate()
@@ -101,6 +116,12 @@ public class Movement : MonoBehaviour
 
     private void ApplyFacingDirection()
     {
+        if (_animator == null)
+        {
+            Debug.LogError("Animator not assigned");
+            return;
+        }
+
         Vector2 moveDirection = Vector2.zero;
 
         switch (facingDirection)
@@ -125,7 +146,11 @@ public class Movement : MonoBehaviour
     private void UpdateAnimation()
     {
         bool walking = IsMoving;
-
+        if (_animator == null)
+        {
+            Debug.LogError("Animator not assigned");
+            return;
+        }
         _animator.SetBool("IsWalking", walking);
     }
 
@@ -135,5 +160,15 @@ public class Movement : MonoBehaviour
         CapsuleCollider2D capsule = GetComponent<CapsuleCollider2D>();
         Vector3 gizmoPosition = capsule != null ? transform.TransformPoint(capsule.offset) : transform.position;
         Gizmos.DrawWireSphere(gizmoPosition, 0.1f);
+    }
+
+    public void SetSelected(bool selected)
+    {
+        if (_animator == null)
+        {
+            Debug.LogError($"No Animator found on {gameObject.name}");
+            return;
+        }
+        _animator.SetBool("IsSelected", selected);
     }
 }
