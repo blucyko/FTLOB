@@ -90,7 +90,7 @@ public class WeaponsTemplate : SystemsTemplate
     {
         if(reticle != null) reticle.SetActive(true);
         cam = Camera.main;
-        SetPreferredCrew(1);
+        SetPreferredCrew(Crew.Gunner);
 
         // sets the plugged crew to gunner; for TESTING ONLY
         SetCrew(preferredCrew);

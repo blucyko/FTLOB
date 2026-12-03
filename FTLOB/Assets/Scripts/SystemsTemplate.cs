@@ -12,12 +12,17 @@ public class SystemsTemplate : MonoBehaviour
     /// <para>index 4 = scientist </para>
     /// </summary>
     /// <param name="i"></param>
-    public static readonly List<string> crewList = new List<string>
-        {"none",
-        "gunner", 
-        "shielder", 
-        "engineer", 
-        "scientist"};
+    // public static readonly List<string> crewList = new List<string>
+    //     {"none",
+    //     "gunner", 
+    //     "shielder", 
+    //     "engineer", 
+    //     "scientist"};
+
+    public enum Crew
+    {
+        None, Gunner, Shielder, Engineer, Scientist
+    }
 
     /// <summary>
     /// <para>list of availble anomalies for slotting into systems </para>
@@ -27,11 +32,16 @@ public class SystemsTemplate : MonoBehaviour
     /// <para>index 3 = waldo </para>
     /// </summary>
     /// <param name="i"></param>
-    public static readonly List<string> scpList = new List<string>
-        {"none",
-        "starchild", 
-        "tentacles", 
-        "waldo"};
+    // public static readonly List<string> scpList = new List<string>
+    //     {"none",
+    //     "starchild", 
+    //     "tentacles", 
+    //     "waldo"};
+
+    public enum SCP
+    {
+        None, Starchild, Tentacles, Waldo
+    }
 
     /// <summary>
     /// <para>list of modifiers based on what crew member is currently manning the system </para>
@@ -44,8 +54,9 @@ public class SystemsTemplate : MonoBehaviour
 
 
     // the currently plugged crew member and anomaly, set to the indicies of the respective lists
-    [SerializeField] protected int pluggedCrew, pluggedSCP;
-    protected int preferredCrew; // index of the preferred crew member within crewList
+    [SerializeField] protected Crew pluggedCrew;
+    [SerializeField] protected SCP pluggedSCP;
+    protected Crew preferredCrew; // index of the preferred crew member within crewList
     protected float crewMod = crewModList[2];
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -60,7 +71,7 @@ public class SystemsTemplate : MonoBehaviour
     /// </summary>
     /// <param name="i"></param>
 
-    public void SetCrew(int i)
+    public void SetCrew(Crew i)
     {
         pluggedCrew = i;
 
@@ -91,7 +102,7 @@ public class SystemsTemplate : MonoBehaviour
     /// <para>index 3 = waldo </para>
     /// </summary>
     /// <param name="i"></param>
-    public void SetSCP(int i)
+    public void SetSCP(SCP i)
     {
         pluggedSCP = i;
     }
@@ -107,7 +118,7 @@ public class SystemsTemplate : MonoBehaviour
     /// <para>index 4 = scientist </para>
     /// </summary>
     /// <param name="i"></param>
-    public void SetPreferredCrew(int i)
+    public void SetPreferredCrew(Crew i)
     {
         
         preferredCrew = i;
@@ -121,7 +132,7 @@ public class SystemsTemplate : MonoBehaviour
     /// <para>index 3 = waldo </para>
     /// </summary>
     /// <param name="i"></param>
-    public int GetSCP()
+    public SCP GetSCP()
     {
         return pluggedSCP;
     }
@@ -140,7 +151,7 @@ public class SystemsTemplate : MonoBehaviour
     /// <para>index 4 = scientist </para>
     /// </summary>
 
-    public int GetPreferredCrew()
+    public Crew GetPreferredCrew()
     {
         return preferredCrew;
     }
@@ -153,7 +164,7 @@ public class SystemsTemplate : MonoBehaviour
     /// <para>index 3 = engineer </para>
     /// <para>index 4 = scientist </para>
     /// </summary>
-    public int GetCrew()
+    public Crew GetCrew()
     {
         return pluggedCrew;
     }
