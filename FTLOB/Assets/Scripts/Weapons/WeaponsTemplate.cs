@@ -75,6 +75,8 @@ public class WeaponsTemplate : SystemsTemplate
     /// </summary>
     protected bool isReady = false;
 
+    [SerializeField] protected WeaponCharge weaponCharge;
+
     
     /// <summary>
     /// <para>tag of the GameObject that this weapon's attacks will damage </para>
@@ -153,6 +155,11 @@ public class WeaponsTemplate : SystemsTemplate
     public bool GetIsReady()
     {
         return isReady;
+    }
+
+    public float GetMaxRecharge()
+    {
+        return maxRecharge;
     }
 
     protected void BarrelLookAtMouse()

@@ -74,7 +74,10 @@ public class Laser : WeaponsTemplate
             yield return new WaitForSeconds(bulletDelay);
         }
         SetIsFiring(false);
+        SetIsReady(false);
         SetCurrentRecharge(0);
+        if(weaponCharge != null)
+            weaponCharge.ResetWeapon();
         // StopCoroutine(activeCorountine);
         // activeCorountine = null;
     // }
