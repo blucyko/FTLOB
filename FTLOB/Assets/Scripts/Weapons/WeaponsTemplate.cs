@@ -77,6 +77,8 @@ public class WeaponsTemplate : SystemsTemplate
 
     [SerializeField] protected WeaponCharge weaponCharge;
 
+    protected bool isActive = true;
+
     
     /// <summary>
     /// <para>tag of the GameObject that this weapon's attacks will damage </para>
@@ -129,7 +131,7 @@ public class WeaponsTemplate : SystemsTemplate
         if(currentRecharge < maxRecharge)
         {
             SetIsReady(false);
-            SetCurrentRecharge(currentRecharge + Time.deltaTime * crewMod);
+            SetCurrentRecharge(currentRecharge + Time.deltaTime * (isActive ? crewMod : 0));
         }
         if(currentRecharge >= maxRecharge)
         {
@@ -240,5 +242,19 @@ public class WeaponsTemplate : SystemsTemplate
     public virtual void FireWeapon()
     {
         Debug.Log("I don't know how to fire...");
+    }
+
+    public bool GetIsActive()
+    {
+        return isActive;
+    }
+
+    public void SetIsActive(bool newIsActive)
+    {
+        isActive = newIsActive;
+        if(!isActive)
+        {
+            currentRecharge = 0f;
+        }
     }
 }

@@ -2,17 +2,20 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using Unity.VisualScripting;
+using UnityEngine.UIElements;
+using UnityEngine.EventSystems;
+using System.Reflection;
 
-public class WeaponCharge : MonoBehaviour
+public class WeaponCharge : MonoBehaviour, IPointerClickHandler
 {
     public enum WeaponState
     {
-        Ready, Charging, Target
+        Ready, Charging, Target, Off, On
     }
 
     [Header("UI References")]
     [SerializeField] private TMP_Text weaponStateText;
-    [SerializeField] private Image chargingBar;
+    [SerializeField] private UnityEngine.UI.Image chargingBar;
 
     [Header("Charge Settings")]
     // [SerializeField] private float chargeDuration = 5f; // modify based on actual charging duration in GDD and weapons template
@@ -21,6 +24,7 @@ public class WeaponCharge : MonoBehaviour
     [SerializeField] private Color readyColor = new Color32(255, 255, 255, 255);
     [SerializeField] private Color chargingColor = new Color32(227, 165, 72, 255);
     [SerializeField] private Color targetColor = new Color32(95, 198, 90, 255);
+    [SerializeField] private Color offColor = new Color32(100, 100, 100, 255);
 
     [SerializeField] private WeaponsTemplate weapon;
 
@@ -32,6 +36,9 @@ public class WeaponCharge : MonoBehaviour
     public WeaponState CurrentState => currentState;
     public float ChargeProgress => chargeProgress;
 
+    [SerializeField] private static int maxWeaponsEnabled = 3;
+    private static int currentWeaponsEnabled;
+
     private void Start()
     {
         // if (chargeDuration <= 0f)
@@ -41,7 +48,7 @@ public class WeaponCharge : MonoBehaviour
         //     return;
         // }
 
-        SetState(WeaponState.Charging);
+        SetState(WeaponState.Off);
 
         Debug.Log($"{gameObject.name}: Weapon initialized and ready.");
     }
@@ -51,6 +58,39 @@ public class WeaponCharge : MonoBehaviour
         if (currentState == WeaponState.Charging)
         {
             ChargeWeapon();
+        }
+    }
+
+    public void OnPointerClick(PointerEventData pointerEventData)
+    {
+        switch(pointerEventData.button)
+        {
+            case PointerEventData.InputButton.Left:
+                // if the weapons is off the enable it, else try to shoot
+                Debug.Log("Left click!");
+                if(currentState == WeaponState.Off && currentWeaponsEnabled < maxWeaponsEnabled)
+                {
+                    weapon.SetIsActive(true);
+                    SetState(WeaponState.On);
+                    currentWeaponsEnabled++;
+                    Debug.Log($"currently enabled {currentWeaponsEnabled} out of {maxWeaponsEnabled} weapons");
+                }
+                else if(currentState == WeaponState.Ready)
+                {
+                    OnWeaponClicked();
+                }
+                break;
+            case PointerEventData.InputButton.Right:
+                // if the weapon is on, disable it
+                Debug.Log("Right click!");
+                if(currentState != WeaponState.Off)
+                {
+                    weapon.SetIsActive(false);
+                    SetState(WeaponState.Off);
+                    if(currentWeaponsEnabled > 0) currentWeaponsEnabled--;
+                    Debug.Log($"currently enabled {currentWeaponsEnabled} out of {maxWeaponsEnabled} weapons");
+                }
+                break;
         }
     }
 
@@ -116,6 +156,22 @@ public class WeaponCharge : MonoBehaviour
                 chargingBar.color = targetColor;
                 chargingBar.fillAmount = 1f;
                 chargeProgress = 1f;
+                break;
+            case WeaponState.Off:
+                Debug.Log("WEAPON IS OFF!");
+                weaponStateText.text = "OFF";
+                chargingBar.color = offColor;
+                chargingBar.fillAmount = 0f;
+                chargeProgress = 0f;
+                // change the weapon recharge to 0 when off
+                weapon.SetIsActive(false);
+                
+                break;
+            case WeaponState.On:
+                Debug.Log("WEAPON IS ON!");
+                newState = (chargeProgress < 1) ? WeaponState.Charging : WeaponState.Ready;
+                weapon.SetIsActive(true);
+                SetState(newState);
                 break;
         }
     }
