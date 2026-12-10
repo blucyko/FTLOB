@@ -111,7 +111,7 @@ public class WeaponsTemplate : SystemsTemplate
         }
 
         // initiates the starting location for the reticle
-        lastMousePos = projectileSpawn.transform.position + Vector3.right * maxRange * 0.5f;
+        lastMousePos = projectileSpawn.transform.position + projectileSpawn.transform.right * maxRange * 0.5f;
 
         SetIsFiring(false);
     }
